@@ -1,0 +1,46 @@
+
+name: Build Daytona Unsigned IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          brew install cmake ninja
+
+      - name: Setup project
+        run: |
+          chmod +x setup.sh
+          ./setup.sh
+
+      - name: Recompile game
+        run: |
+          python3 scripts/recompile.py
+
+      - name: Build unsigned IPA
+        run: |
+          UNSIGNED=1 platform/mobile/ios/build.sh
+
+      - name: Check IPA
+        run: |
+          ls -lh build/ios/
+          test -f build/ios/Daytona-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Daytona-Unsigned-IPA
+          path: build/ios/Daytona-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
