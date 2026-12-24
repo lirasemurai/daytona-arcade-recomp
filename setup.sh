@@ -101,7 +101,10 @@ Darwin)
         brew)
             echo "setup.sh: installing macOS dependencies with Homebrew ($(uname -m))"
             # SDL 3 uses the system Cocoa and Metal frameworks on macOS.
-            brew install cmake ninja python git
+            # Use the runner's or Xcode Command Line Tools' Python instead of
+            # upgrading Homebrew Python, which can require a source build on
+            # Intel/macOS configurations and conflict with existing symlinks.
+            brew install cmake ninja git
             [ "$BUILD_MAME" = 1 ] && brew install sdl3 pkgconf
             ;;
         *)
