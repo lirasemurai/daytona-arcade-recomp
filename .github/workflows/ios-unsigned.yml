@@ -19,6 +19,21 @@ jobs:
         run: |
           brew install cmake ninja
 
+      - name: Checkout private ROM repository
+        uses: actions/checkout@v4
+        with:
+          repository: lirasemurai/daytona-roms
+          token: ${{ secrets.ROMS_REPO_TOKEN }}
+          path: private-roms
+          persist-credentials: false
+
+      - name: Copy ROM files
+        run: |
+          mkdir -p roms
+          cp private-roms/daytona93.zip roms/
+          cp private-roms/daytona.zip roms/
+          ls -lh roms/
+
       - name: Setup project
         run: |
           chmod +x setup.sh
